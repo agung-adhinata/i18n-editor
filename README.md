@@ -40,11 +40,20 @@ bun run dev
 ```
 i18n-editor/
 ├── src/                    # SvelteKit frontend
+│   ├── lib/
+│   │   ├── ipc/           # IPC wrapper for Tauri commands
+│   │   └── tests/         # Test files
+│   └── routes/            # SvelteKit routes
 ├── src-tauri/             # Rust Tauri backend
+│   ├── src/
+│   │   └── commands/      # Rust IPC commands
+│   └── capabilities/      # Tauri permissions
 ├── static/                # Static assets
 ├── package.json           # Node.js dependencies
 ├── svelte.config.js       # SvelteKit configuration
 ├── tauri.conf.json        # Tauri configuration
+├── vite.config.js         # Vite configuration
+├── vitest.config.ts       # Vitest configuration
 └── README.md             # This file
 ```
 
@@ -56,12 +65,50 @@ i18n-editor/
 - `bun run build` - Build for production
 - `bun run check` - Type checking
 - `bun run tauri` - Tauri CLI commands
+- `npm run test` - Run tests (uses Vitest with jsdom)
+- `npm run test:watch` - Run tests in watch mode
+
+### Testing
+
+Tests use [Vitest](https://vitest.dev) with jsdom environment for Tauri API mocking.
+
+```bash
+# Run tests
+npm run test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+#### IPC Tests
+
+The IPC tests mock Tauri commands using `@tauri-apps/api/mocks` to test the frontend IPC layer without requiring a running Tauri backend.
+
+Tests are located in `src/lib/tests/ipc.test.ts` and cover:
+- `loadFile` - Loading single JSON files
+- `loadFolder` - Loading folder and building file tree
+- `saveTranslation` - Saving JSON content
+- `validateJson` - Validating JSON and i18n structure
+- `searchTranslations` - Searching across translation files
+
+#### Path Aliases
+
+The project uses `$lib` as a path alias for `src/lib/`. This is configured in:
+- `vite.config.js` - Vite resolve alias
+- `vitest.config.ts` - Vitest resolve alias (separate from Vite)
+- `tsconfig.json` - TypeScript paths
+
+Usage:
+```typescript
+import { loadFile, loadFolder } from '$lib/ipc';
+```
 
 ### Adding New Features
 
 1. Frontend changes: Edit files in `src/`
 2. Backend changes: Edit files in `src-tauri/src/`
 3. Run `bun run check` to verify TypeScript compilation
+4. Run `npm run test` to run tests
 
 ## Contributing
 
